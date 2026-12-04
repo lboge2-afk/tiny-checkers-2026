@@ -54,11 +54,10 @@ def qs(b,w,k,t,al,be,pl,nc):
    if al>=be:break
  return best
 def se(b,w,k,t,dep,al,be,pl,nc):
- global ND
+ global ND;ND+=1
+ if ND>NL:raise EOFError
  if nc>=40:return DS*(1-2*(pl&1))
  if dep<=0:return qs(b,w,k,t,al,be,pl,nc)
- ND+=1
- if ND>NL:raise EOFError
  key=(b,w,k,t);en=TT.get(key);tm=0
  if en:
   tm=en[2]
@@ -79,7 +78,7 @@ def ch(b,w,k,t,nc):
  if len(mv)<2:return mv[0]
  if len(TT)>6e5:TT.clear()
  ND=0;bm=mv[0];dep=1
- while 1:
+ while dep<40:
   try:
    al=-I;cm,cs=bm,-I
    for m in od(mv,bm*(dep>1)):
