@@ -38,7 +38,7 @@ def ap(b,w,k,t,m):
  if k&fb:k=k&~fb|tb
  elif to>>2==7*t:k|=tb
  return b,w,k
-M=10**5;I=999999;TT={};HI=[0]*1024;ND=0;NL=15e3
+M=10**5;I=999999;TT={};HI=[0]*1024;ND=0;NL=20e3
 def od(mv,tm):return sorted(mv,key=lambda m:-(1<<30 if m==tm else(1<<28)+bc(m[2])if m[2]else HI[m[0]<<5|m[1]]))
 def qs(b,w,k,t,al,be,pl,nc):
  global ND;ND+=1
@@ -74,7 +74,7 @@ def se(b,w,k,t,dep,al,be,pl,nc):
    if al>=be:HI[m[0]<<5|m[1]]+=dep*dep*(not m[2]);break
  TT[key]=(dep if a0<best<be else-dep,best,bm);return best
 def ch(b,w,k,t,nc):
- global ND,NL;NL=15e3 if bc(b|w)>6 else 9e3;mv=gm(b,w,k,t)
+ global ND,NL;NL=20e3 if bc(b|w)>6 else 12e3;mv=gm(b,w,k,t)
  if len(mv)<2:return mv[0]
  if len(TT)>6e5:TT.clear()
  ND=0;bm=mv[0];dep=1
