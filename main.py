@@ -1,8 +1,6 @@
-import json,os,urllib.request as U;F=(1<<32)-1;EV=252645135;OD=F^EV;bc=int.bit_count
-NW=lambda x:(((x&EV&~286331153)<<3)|((x&OD)<<4))&F;NE=lambda x:(((x&EV)<<4)|((x&OD&~2290649224)<<5))&F;SW=lambda x:((x&EV&~286331153)>>5)|((x&OD)>>4);SE=lambda x:((x&EV)>>4)|((x&OD&~2290649224)>>3)
-SH=(NW,NE,SW,SE);JD=(7,9,-9,-7);JM=(3,4,-5,-4);EG=(0,3,0,3)
-def ev(b,w,k,t):bm,wm=b&~k,w&~k;s=100*(bc(bm)-bc(wm))+200*(bc(b&k)-bc(w&k));s+=6*(bc(bm&0xFFF0000)-bc(wm&65520))+14*(bc(bm&0xF000000)-bc(wm&240));s+=4*(bc(bm&15)-bc(wm>>28))+5*(bc(b&417792)-bc(w&417792));return s*(2*t-1)
-def grp(me,k,t):return((me&~k,(2-2*t,3-2*t)),(me&k,range(4)))
+import json,os,urllib.request as U;F=(1<<32)-1;EV=252645135;OD=F^EV;bc=int.bit_count;NW=lambda x:(((x&EV&~286331153)<<3)|((x&OD)<<4))&F;NE=lambda x:(((x&EV)<<4)|((x&OD&~2290649224)<<5))&F;SW=lambda x:((x&EV&~286331153)>>5)|((x&OD)>>4);SE=lambda x:((x&EV)>>4)|((x&OD&~2290649224)>>3);SH=(NW,NE,SW,SE);JD=(7,9,-9,-7);JM=(3,4,-5,-4);EG=(0,3,0,3)
+def ev(b,w,k,t):bm,wm=b&~k,w&~k;s=100*(bc(bm)-bc(wm))+200*(bc(b&k)-bc(w&k));s+=6*(bc(bm&0xFFF0000)-bc(wm&65520))+14*(bc(bm&0xF000000)-bc(wm&240));return s*(2*t-1)
+def grp(me,k,t):return(me&~k,(2-2*t,3-2*t)),(me&k,range(4))
 def gc(me,op,k,t):
  e=F&~(me|op);cb=0
  for pc,ds in grp(me,k,t):
@@ -40,15 +38,14 @@ def ap(b,w,k,t,m):
  if k&fb:k=k&~fb|tb
  elif to>>2==7*t:k|=tb
  return b,w,k
-M=10**5;I=999999;TT={};ND=0;NL=20000
-def od(mv,tm):return sorted(mv,key=lambda m:-(1<<30 if m==tm else(1<<28)+bc(m[2])if m[2]else 0))
+M=10**5;I=999999;TT={};HI=[0]*1024;ND=0;NL=24000;DS=0
+def od(mv,tm):return sorted(mv,key=lambda m:-(1<<30 if m==tm else(1<<28)+bc(m[2])if m[2]else HI[m[0]<<5|m[1]]))
 def qs(b,w,k,t,al,be,pl,nc):
  global ND;ND+=1
  if ND>NL:raise EOFError
- if nc>=40:return 0
- me,op=(b,w)if t else(w,b);caps=gc(me,op,k,t)
+ if nc>=40:return DS*(1-2*(pl&1))
+ me,op=(b,w)if t else(w,b);caps=gc(me,op,k,t);best=-I
  if not caps:st=ev(b,w,k,t);return be if st>=be else max(al,st)
- best=-I
  for m in od(caps,0):
   nb,nw,nk=ap(b,w,k,t,m);sc=-qs(nb,nw,nk,not t,-be,-al,pl+1,0)
   if sc>best:best=sc
@@ -58,7 +55,7 @@ def qs(b,w,k,t,al,be,pl,nc):
  return best
 def se(b,w,k,t,dep,al,be,pl,nc):
  global ND
- if nc>=40:return 0
+ if nc>=40:return DS*(1-2*(pl&1))
  if dep<=0:return qs(b,w,k,t,al,be,pl,nc)
  ND+=1
  if ND>NL:raise EOFError
@@ -70,20 +67,19 @@ def se(b,w,k,t,dep,al,be,pl,nc):
  if not mv:return-M+pl
  a0=al;best=-I;bm=mv[0]
  for i,m in enumerate(od(mv,tm)):
-  nb,nw,nk=ap(b,w,k,t,m);n2=0 if m[2]else nc+1;rd=dep>=3 and i>=3 and not m[2]
-  sc=-se(nb,nw,nk,not t,dep-1-rd,-be,-al,pl+1,n2)
+  nb,nw,nk=ap(b,w,k,t,m);n2=0 if m[2]else nc+1;rd=dep>=3 and i>=3 and not m[2];sc=-se(nb,nw,nk,not t,dep-1-rd,-be,-al,pl+1,n2)
   if rd and sc>al:sc=-se(nb,nw,nk,not t,dep-1,-be,-al,pl+1,n2)
   if sc>best:best,bm=sc,m
   if sc>al:
    al=sc
-   if al>=be:break
+   if al>=be:HI[m[0]<<5|m[1]]+=dep*dep*(not m[2]);break
  TT[key]=(dep if a0<best<be else-dep,best,bm);return best
 def ch(b,w,k,t,nc):
  global ND;mv=gm(b,w,k,t)
- if len(mv)<2:return mv[0]if mv else None
+ if len(mv)<2:return mv[0]
  if len(TT)>6e5:TT.clear()
  ND=0;bm=mv[0];dep=1
- while dep<65:
+ while 1:
   try:
    al=-I;cm,cs=bm,-I
    for m in od(mv,bm*(dep>1)):
@@ -97,14 +93,14 @@ def pa(p):a=p.split();s=a[0][::-1];b=int(s.translate(str.maketrans('bBwW.','1100
 def po(p,body):return json.load(U.urlopen(U.Request(URL+p,data=json.dumps(body).encode())))
 URL=os.getenv('MAKEFUN_ENV_URL','')
 def main():
- g=po('/game',{})
+ global DS;g=po('/game',{})
  while g['status']!='done':
   if g['status']=='your_move':
-   legal=g['legal_moves']
+   legal=g['legal_moves'];DS=max(-60,min(60,g['opponent_rating']//8-175))
    try:
-    m=ch(*pa(g['position']));s=''.join(chr(97+2*(x%4)+(x//4&1))+str(x//4+1)for x in m[3])
+    m=ch(*pa(g['position']));s=''.join(chr(97+2*(x&3)+(x//4&1))+str(x//4+1)for x in m[3])
     if s not in legal:s=legal[0]
    except Exception:s=legal[0]
    g=po('/move',{'game':g['game'],'move':s})
   else:g=po('/game',{})
-if __name__=='__main__':main()
+main()
